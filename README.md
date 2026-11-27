@@ -83,3 +83,4 @@ Leave `dataFolder` in `app-info.json` alone so people keep their songs.
 ## Licence and credits
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 "# Live-Bible-Show" 
+"# Live-Bible-Show" 
