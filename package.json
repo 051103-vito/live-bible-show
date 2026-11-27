@@ -1,0 +1,63 @@
+{
+  "name": "live-bible-show",
+  "version": "1.2.0",
+  "description": "Free church presentation software",
+  "main": "main.js",
+  "author": "Live Bible Show contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/logic.test.js && node test/ui.test.js",
+    "dist": "electron-builder --win nsis --publish never",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "jsdom": "^25.0.0"
+  },
+  "build": {
+    "appId": "org.livebibleshow.app",
+    "productName": "Live Bible Show",
+    "artifactName": "Live-Bible-Show-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!test/**",
+      "!tools/**",
+      "!docs/**",
+      "!samples/**",
+      "!.github/**",
+      "!dist/**",
+      "!**/*.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "YOUR-GITHUB-NAME",
+        "repo": "live-bible-show"
+      }
+    ]
+  }
+}

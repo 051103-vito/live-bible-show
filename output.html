@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Output</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="stage.css">
+<style>html,body{margin:0;height:100%;background:#000;cursor:none}#stage{position:fixed;inset:0}</style>
+</head><body>
+<div id="stage" class="stage"><div class="canvas mode-black"></div></div>
+<script src="bible.js"></script><script src="render.js"></script>
+<script>
+  const stage = document.getElementById('stage');
+  const fit = () => StageRender.fit(stage);
+  addEventListener('resize', fit); fit();
+  presenter.onState((s) => StageRender.draw(stage, s));
+  // video: wait for commands from the control window and report progress back
+  let lastSent = 0;
+  const report = (v, extra) => {
+    const q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+    presenter.mediaStatus(Object.assign({ paused: v.paused, current: v.currentTime, duration: isFinite(v.duration) ? v.duration : 0, ended: v.ended, rate: v.playbackRate, muted: v.muted, loop: v.loop, volume: v.volume,
+      ready: v.readyState, w: v.videoWidth, h: v.videoHeight, dropped: q ? q.droppedVideoFrames : 0, total: q ? q.totalVideoFrames : 0, error: v.error ? { code: v.error.code, message: v.error.message } : null }, extra || {}));
+  };
+  StageRender.onVideo = (v) => {
+    if (!v._wired) { v._wired = true; ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata', 'volumechange', 'ratechange', 'error', 'waiting', 'stalled', 'playing'].forEach((ev) => v.addEventListener(ev, () => { const now = Date.now(); if (ev === 'timeupdate' && now - lastSent < 250) return; lastSent = now; report(v); })); }
+    report(v);
+  };
+  StageRender.onVideoStart = (v) => report(v, { startMs: v._startMs });
+  StageRender.onVideoError = (v, e) => report(v, { playError: (e && e.name ? e.name + ': ' : '') + (e && e.message || '') });
+  presenter.onCmd((c) => {
+    if (c.type === 'prepare') { StageRender.prepare(c.url); return; }
+    const v = StageRender.liveVideo(); if (c.type !== 'video' || !v) return;
+    switch (c.action) {
+      case 'play': v.play().catch(() => {}); break; case 'pause': v.pause(); break;
+      case 'toggle': if (v.paused) v.play().catch(() => {}); else v.pause(); break;
+      case 'seek': v.currentTime = Math.max(0, +c.value || 0); break; case 'restart': v.currentTime = 0; v.play().catch(() => {}); break;
+      case 'loop': v.loop = !!c.value; break; case 'mute': v.muted = !!c.value; break;
+      case 'volume': v.volume = Math.max(0, Math.min(1, +c.value)); break; case 'rate': v.playbackRate = +c.value || 1; break;
+    }
+  });
+</script>
+</body></html>
