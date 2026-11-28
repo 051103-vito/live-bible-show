@@ -55,7 +55,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "YOUR-GITHUB-NAME",
+        "owner": "051103-vito",
         "repo": "live-bible-show"
       }
     ]
