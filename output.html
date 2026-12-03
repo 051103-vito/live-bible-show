@@ -25,6 +25,7 @@
   StageRender.onVideoError = (v, e) => report(v, { playError: (e && e.name ? e.name + ': ' : '') + (e && e.message || '') });
   presenter.onCmd((c) => {
     if (c.type === 'prepare') { StageRender.prepare(c.url); return; }
+    if (c.type === 'preload') { StageRender.preloadImages(c.urls); return; }
     const v = StageRender.liveVideo(); if (c.type !== 'video' || !v) return;
     switch (c.action) {
       case 'play': v.play().catch(() => {}); break; case 'pause': v.pause(); break;

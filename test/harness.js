@@ -2,7 +2,7 @@
 const { JSDOM } = require('jsdom'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const kjv = JSON.parse(read('data/kjv.json')), asv = JSON.parse(read('data/asv.json')), th = JSON.parse(read('lang/thesaurus.json'));
-const FILES = ['bible.js', 'bible-import.js', 'search.js', 'songparse.js', 'sample-songs.js', 'render.js', 'control.js', 'ui-songs.js', 'ui-media.js', 'ui-announce.js', 'ui-themes.js', 'ui-layout.js', 'ui-services.js', 'ui-bibleimport.js', 'ui-settings.js', 'ui-player.js', 'ui-nav.js', 'ui-context.js', 'ui-boot.js'];
+const FILES = ['bible.js', 'bible-import.js', 'search.js', 'songparse.js', 'sample-songs.js', 'pdfslides.js', 'render.js', 'control.js', 'ui-songs.js', 'ui-media.js', 'ui-decks.js', 'ui-announce.js', 'ui-themes.js', 'ui-layout.js', 'ui-services.js', 'ui-bibleimport.js', 'ui-settings.js', 'ui-player.js', 'ui-nav.js', 'ui-context.js', 'ui-boot.js'];
 process.on('unhandledRejection', (e) => console.log('UNHANDLED:', e && e.stack || e));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms) { const t = Date.now(); while (Date.now() - t < (ms || 15000)) { if (fn()) return true; await wait(10); } throw new Error('timed out waiting'); }
@@ -26,12 +26,19 @@ async function boot(opts) {
     appInfo: async () => ({ name: 'Live Bible Show', version: '1.0.0', packaged: false }), displays: async () => [{ id: '1', primary: true, label: 'Main 1920x1080' }, { id: '2', primary: false, label: 'Screen 3840 x 2160' }], rebuildOutput: async () => { calls.push('rebuild'); return {}; },
     storeGet: async (k, d) => (k in data ? JSON.parse(JSON.stringify(data[k])) : d), storeSet: async (k, v) => { data[k] = JSON.parse(JSON.stringify(v)); return true; },
     sessionBegin: async () => ({ crashed: !!opts.crashed, snapshot: data.session || null }),
-    loadBible: async () => [kjv, asv], loadThesaurus: async () => th, pickBible: async () => opts.bibleFile || null, saveBible: async (b) => { calls.push('saveBible:' + b.version); return { ok: true }; }, removeBible: async (v) => { calls.push('removeBible:' + v); return true; }, setZoom: (f) => { zooms.push(f); }, outputCmd: (c) => { cmds.push(c); }, framesOn: (on) => { calls.push('frames:' + on); }, onFrame: (f) => { w._frame = f; }, restartApp: async () => { calls.push('restart'); }, mediaStatus() {}, onMediaStatus: (f) => { w._status = f; }, revealFile: async (f) => { calls.push('reveal:' + f); return true; },
+    loadBible: async () => [kjv, asv], loadThesaurus: async () => th, pickBible: async () => opts.bibleFile || null, saveBible: async (b) => { calls.push('saveBible:' + b.version); return { ok: true }; }, removeBible: async (v) => { calls.push('removeBible:' + v); return true; }, setZoom: (f) => { zooms.push(f); }, pickDecks: async () => opts.deckFiles || [], beginDeck: async () => true, exportDeck: async (id, src) => { calls.push('export:' + src); return opts.deckResult || { ok: false, error: 'no result' }; },
+    readDeckFile: async () => new Uint8Array([1, 2, 3]), saveDeckImage: async (id, n) => 'file:///decks/' + id + '/slide-' + String(n).padStart(3, '0') + '.jpg',
+    removeDeck: async (id) => { calls.push('removeDeck:' + id); return true; }, revealDeck: async (id) => { calls.push('revealDeck:' + id); return true; }, cancelDeck: async () => { calls.push('cancelDeck'); return true; },
+    testPowerPoint: async () => opts.pptTest || { ok: true, version: '16.0' }, onDeckProgress: (f) => { w._deckProg = f; },
+    outputCmd: (c) => { cmds.push(c); }, framesOn: (on) => { calls.push('frames:' + on); }, onFrame: (f) => { w._frame = f; }, restartApp: async () => { calls.push('restart'); }, mediaStatus() {}, onMediaStatus: (f) => { w._status = f; }, revealFile: async (f) => { calls.push('reveal:' + f); return true; },
     pickSongFiles: async () => opts.files || [], pickSongFolder: async () => opts.files || [], importMedia: async () => opts.media || [], removeMedia: async () => true,
     backupExport: async () => ({ ok: true }), backupImport: async () => ({ ok: true }), reload: async () => { calls.push('reload'); },
     updateCheck: async () => ({ ok: false }), updateDownload: async () => { calls.push('download'); }, updateInstall: async () => { calls.push('install'); }
   };
   w.addEventListener('error', (e) => console.log('PAGE ERROR:', e.message));
+  // a pretend PDF reader and canvas, so PDF import can be tested without a real browser
+  w.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({ numPages: 2, getPage: async () => ({ getViewport: ({ scale }) => ({ width: 612 * scale, height: 792 * scale }), render: () => ({ promise: Promise.resolve() }), cleanup() {} }) }) }) };
+  w.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {}, fillStyle: '' }); w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,AAAA';
   FILES.forEach((f) => w.eval(read(f)));
   await until(() => w.CP && w.CP.ready);
   const $ = (id) => w.document.getElementById(id), CP = w.CP;

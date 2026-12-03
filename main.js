@@ -5,13 +5,15 @@ const { pathToFileURL } = require('url');
 const info = require('./app-info.json');
 const { createStore, decodeText } = require('./store.js');
 const faststart = require('./faststart.js');
+const decks = require('./decks.js');
 
 // The data folder name never changes, even if the app is renamed, so renaming never loses anyone's songs.
 app.setPath('userData', path.join(app.getPath('appData'), info.dataFolder || 'lectern'));
 const userDir = app.getPath('userData');
 const store = createStore(path.join(userDir, 'data'));
 const mediaDir = path.join(userDir, 'media'), bibleDir = path.join(userDir, 'bibles'), logFile = path.join(userDir, 'log.txt');
-[mediaDir, bibleDir].forEach((d) => fs.mkdirSync(d, { recursive: true }));
+const decksDir = path.join(userDir, 'decks');
+[mediaDir, bibleDir, decksDir].forEach((d) => fs.mkdirSync(d, { recursive: true }));
 const log = (m) => { try { fs.appendFileSync(logFile, new Date().toISOString() + ' ' + m + '\n'); } catch (e) { /* no log */ } };
 process.on('uncaughtException', (e) => log('uncaught ' + (e && e.stack || e)));
 
@@ -122,6 +124,35 @@ ipcMain.handle('media:import', async () => {
     return { id, name: path.basename(p, path.extname(p)), kind: KIND[ext], url: pathToFileURL(dest).href, file: dest, fast };
   });
 });
+// ---- PowerPoint decks: each slide becomes one picture ----
+const deckId = (id) => (/^[A-Za-z0-9]{3,40}$/.test(id || '') ? id : null);
+const slideFile = (id, i) => path.join(decksDir, id, 'slide-' + String(i).padStart(3, '0') + '.jpg');
+const slideUrls = (id, count) => Array.from({ length: count }, (_, k) => k + 1).filter((i) => fs.existsSync(slideFile(id, i))).map((i) => pathToFileURL(slideFile(id, i)).href);
+let deckJob = null;
+ipcMain.handle('deck:pick', async () => {
+  const r = await dialog.showOpenDialog(control, { title: 'Import a PowerPoint or PDF', properties: ['openFile', 'multiSelections'], filters: [{ name: 'PowerPoint or PDF', extensions: ['pptx', 'ppt', 'pps', 'ppsx', 'pdf'] }, { name: 'All files', extensions: ['*'] }] });
+  if (r.canceled) return [];
+  return r.filePaths.map((p) => ({ path: p, name: path.basename(p) }));
+});
+ipcMain.handle('deck:begin', (_e, id) => { id = deckId(id); if (!id) return false; fs.rmSync(path.join(decksDir, id), { recursive: true, force: true }); fs.mkdirSync(path.join(decksDir, id), { recursive: true }); return true; });
+ipcMain.handle('deck:export', async (_e, id, src) => {
+  id = deckId(id); if (!id || !/\.(pptx?|pps|ppsx)$/i.test(src || '') || !fs.existsSync(src)) return { ok: false, error: 'That PowerPoint file could not be found.' };
+  if (process.platform !== 'win32') return { ok: false, error: decks.friendlyError('WINDOWS') };
+  const out = path.join(decksDir, id); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  deckJob = decks.run({ src, out, width: 1920, onProgress: (i, n) => send('deck-progress', { i, n }) });
+  const r = await deckJob.promise; deckJob = null; if (!r.ok) return r;
+  const urls = slideUrls(id, r.count); if (!urls.length) return { ok: false, error: 'PowerPoint did not produce any slide pictures.' };
+  return { ok: true, count: urls.length, w: r.w, h: r.h, notes: r.notes || [], urls };
+});
+ipcMain.handle('deck:readFile', (_e, p) => { if (!/\.pdf$/i.test(p || '') || !fs.existsSync(p)) return null; return fs.readFileSync(p); });
+ipcMain.handle('deck:saveImage', (_e, id, index, dataUrl) => {
+  id = deckId(id); const m = /^data:image\/jpeg;base64,(.+)$/.exec(dataUrl || ''); if (!id || !m || !(index >= 1 && index <= 2000)) return null;
+  fs.mkdirSync(path.join(decksDir, id), { recursive: true }); fs.writeFileSync(slideFile(id, index), Buffer.from(m[1], 'base64')); return pathToFileURL(slideFile(id, index)).href;
+});
+ipcMain.handle('deck:remove', (_e, id) => { id = deckId(id); if (id) fs.rmSync(path.join(decksDir, id), { recursive: true, force: true }); return true; });
+ipcMain.handle('deck:reveal', (_e, id) => { id = deckId(id); if (id && fs.existsSync(path.join(decksDir, id))) shell.openPath(path.join(decksDir, id)); return true; });
+ipcMain.handle('deck:cancel', () => { if (deckJob) deckJob.cancel(); return true; });
+ipcMain.handle('deck:test', async () => { if (process.platform !== 'win32') return { ok: false, error: decks.friendlyError('WINDOWS') }; return decks.run({ test: true, timeoutMs: 60000 }).promise; });
 ipcMain.handle('media:reveal', (_e, file) => { if (file && path.dirname(file) === mediaDir) shell.showItemInFolder(file); return true; });
 ipcMain.handle('media:remove', (_e, file) => { try { if (file && path.dirname(file) === mediaDir) fs.unlinkSync(file); } catch (e) { /* already gone */ } return true; });
 // Adding a Bible: the system file window opens, the chosen file is read here and parsed on screen (XML or JSON).

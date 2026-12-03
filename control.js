@@ -237,11 +237,11 @@
   // Live slides panel (bottom left): the slides of whatever is selected
   CP.slides = { items: [], isSel: () => false, isLive: () => false, pick() {}, live() {} };
   function renderSlides() {
-    const box = $('slides'); box.textContent = '';
+    const box = $('slides'); box.textContent = ''; $('notesBar').hidden = true;
     const S = CP.slides; $('liveTitle').textContent = S.title || '';
     if (!S.items.length) { box.append(el('div', 'empty', S.title ? 'This item is one full-screen slide. Use Go live.' : 'Select a verse or a song and its slides appear here.')); $('slInfo').textContent = ''; return; }
     S.items.forEach((it, i) => {
-      const b = el('button', 'sl'); b.dataset.i = i; b.append(el('small', '', it.label), el('div', 'tx', it.text));
+      const b = el('button', 'sl'); b.dataset.i = i; if (it.img) { const im = el('img'); im.src = it.img; im.loading = 'lazy'; im.alt = ''; b.append(el('small', '', it.label), im); } else b.append(el('small', '', it.label), el('div', 'tx', it.text));
       b.onclick = () => S.pick(i); b.ondblclick = () => S.live(i); box.append(b);
     });
     CP.markSlides();

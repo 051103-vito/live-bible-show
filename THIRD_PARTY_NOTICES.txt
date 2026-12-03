@@ -20,6 +20,9 @@ WORD MEANINGS (lang/)
 - WordNet 3.0, Copyright 2006 Princeton University. Used to find words with a similar meaning when searching.
   The licence text is in lang/WORDNET-LICENSE.txt.
 
+PDF READER (vendor/pdfjs/)
+- PDF.js 3.11, Mozilla and contributors, Apache License 2.0 (vendor/pdfjs/LICENSE). Used to turn PDF pages into slide pictures.
+
 SOFTWARE LIBRARIES
 - Electron (MIT), electron-updater (MIT), electron-builder (MIT, build tool), jsdom (MIT, tests only).
 

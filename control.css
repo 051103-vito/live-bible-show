@@ -173,3 +173,7 @@ body.low *{animation:none!important;transition:none!important;box-shadow:none!im
 body.low .take::before{animation:none}
 @media (prefers-reduced-motion:reduce){.take::before{animation:none}.ready .glider{transition:none}}
 .menu.ctx{position:fixed}
+
+.sl img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000;display:block}
+.notes{padding:8px 14px;border-top:1px solid var(--line);max-height:96px;overflow:auto;white-space:pre-wrap;color:#cfcfd8;line-height:1.45;font-size:12.5px}
+.notes b{color:var(--dim);font-weight:600;margin-right:6px}

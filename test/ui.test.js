@@ -233,6 +233,42 @@ let n = 0; const ok = (c, m) => { if (!c) { console.log('FAIL:', m); process.exi
   t.modalBtn('Close').click(); key('-', { ctrlKey: true }, w.document.body); ok(t.zooms[t.zooms.length - 1] === 0.75, 'Ctrl+minus makes it smaller'); key('=', { ctrlKey: true }, w.document.body); key('=', { ctrlKey: true }, w.document.body); ok(t.zooms[t.zooms.length - 1] === 0.85, 'Ctrl+plus makes it bigger'); key('0', { ctrlKey: true }, w.document.body); ok(t.zooms[t.zooms.length - 1] === 1, 'Ctrl+0 resets it');
   key('-', { ctrlKey: true }, w.document.body); for (let i = 0; i < 12; i++) key('-', { ctrlKey: true }, w.document.body); ok(t.zooms[t.zooms.length - 1] === 0.6, 'smallest size is 60 percent');
 
+  // ================= PowerPoint decks =================
+  const deckRes = { ok: true, count: 3, w: 1920, h: 1080, notes: ['Welcome everyone', '', 'Say amen'], urls: ['file:///d/1.jpg', 'file:///d/2.jpg', 'file:///d/3.jpg'] };
+  t = await boot({ deckFiles: [{ path: 'C:/x/Sermon.pptx', name: 'Sermon.pptx' }], deckResult: deckRes }); ({ $, key, sent, CP, w } = t);
+  ok(!!$('nav').querySelector('[data-tab=ppt]') && $('nav').querySelector('[data-tab=ppt]').textContent === 'PowerPoint', 'there is a PowerPoint tab');
+  CP.showTab('ppt'); ok(!$('tab-ppt').hidden && $('pptList').textContent.includes('No presentations yet'), 'it starts empty');
+  $('pptImport').click(); await wait(80);
+  ok(t.calls.includes('export:C:/x/Sermon.pptx') && t.modals() === 0 && $('pptList').querySelectorAll('.song').length === 1 && $('pptList').textContent.includes('3 slides') && $('pptList').textContent.includes('PowerPoint'), 'import turns the deck into a library entry');
+  ok(CP.ctx === 'deck' && $('slides').querySelectorAll('.sl img').length === 3 && $('slides').querySelector('.sl img').src === 'file:///d/1.jpg', 'the slides appear as pictures in the Live slides panel');
+  ok(CP.getPreview().kind === 'deck' && CP.getPreview().slideIx === 0 && CP.getPreview().url === 'file:///d/1.jpg' && $('prev').querySelector('img.media'), 'slide 1 is in Preview');
+  ok(!$('notesBar').hidden && $('notesBar').textContent.includes('Welcome everyone'), 'speaker notes show for the operator'); ok(t.cmds.some((c) => c.type === 'preload' && c.urls.includes('file:///d/2.jpg')), 'the next slides are loaded in the output ahead of time');
+  const dn = sent.length; $('pptLive').click(); ok(t.last().kind === 'deck' && t.last().slideIx === 0 && t.last().fit === 'contain' && sent.length === dn + 1, 'Go live sends slide 1 to the output');
+  ok($('slides').querySelector('.sl.live .badge').textContent === 'LIVE' && $('pptList').querySelector('.song.live'), 'the live slide and deck are green');
+  key('ArrowRight', {}, w.document.body); ok(t.last().slideIx === 1 && $('notesBar').hidden, 'Right Arrow goes to slide 2 live (no notes on that slide, so the notes bar hides)');
+  key('PageDown', {}, w.document.body); ok(t.last().slideIx === 2 && $('notesBar').textContent.includes('Say amen'), 'a presenter clicker (PageDown) goes to slide 3 and shows its notes'); key('PageDown', {}, w.document.body); ok(t.last().slideIx === 2, 'it stops on the last slide');
+  key('PageUp', {}, w.document.body); ok(t.last().slideIx === 1, 'PageUp goes back one slide');
+  const dn2 = sent.length; $('slides').querySelectorAll('.sl')[0].click(); ok(sent.length === dn2 && CP.getPreview().slideIx === 0, 'clicking a slide only selects it'); $('slides').querySelectorAll('.sl')[0].dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true })); ok(t.last().slideIx === 0, 'double-clicking sends it live');
+  $('pptAdd').click(); ok($('qlist').querySelector('.qi b').textContent === 'Sermon' && $('qlist').querySelector('.qi .vt').textContent === 'Slides', 'the deck goes into the queue');
+  CP.black(); CP.setPreview(null); const qrow = $('qlist').querySelector('.qi'); qrow.click(); ok(CP.getProgram().mode === 'black' && CP.getPreview().kind === 'deck', 'clicking the queue item only selects it'); qrow.querySelector('[data-act=live]').click(); ok(t.last().kind === 'deck', 'its Go live button shows it');
+  const dctx = (e) => e.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); const dmenu = (x) => [...w.document.querySelectorAll('.menu.ctx button')].find((b) => b.textContent.includes(x));
+  dctx($('pptList').querySelector('.song')); ok(['Go live', 'Add to queue', 'Aspect ratio', 'Import again', 'Rename', 'Show in folder', 'Delete'].every((x) => dmenu(x)), 'right-click shows the deck menu');
+  dmenu('Aspect ratio').click(); dmenu('Stretch').click(); ok(CP.getDecks()[0].fit === 'stretch' && t.last().fit === 'stretch', 'aspect ratio applies, and updates the live slide');
+  dctx($('pptList').querySelector('.song')); dmenu('Show in folder').click(); ok(t.calls.some((c) => c.startsWith('revealDeck:')), 'Show in folder');
+  dctx($('pptList').querySelector('.song')); dmenu('Rename').click(); w.document.querySelector('.modal input').value = 'Sunday Sermon'; t.modalBtn('Rename').click(); ok(CP.getDecks()[0].name === 'Sunday Sermon' && t.data.decks[0].name === 'Sunday Sermon', 'rename is saved');
+  t.cmds.length = 0; dctx($('pptList').querySelector('.song')); dmenu('Import again').click(); await wait(60); ok(t.calls.filter((c) => c === 'export:C:/x/Sermon.pptx').length === 2 && CP.getDecks().length === 1 && CP.getDecks()[0].name === 'Sunday Sermon', 'Import again refreshes the same deck (keeps its name)');
+  t.calls.length = 0; $('pptDel').click(); t.modalBtn('Delete').click(); await wait(30); ok(CP.getDecks().length === 0 && $('qlist').querySelector('.qi') === null && t.calls.some((c) => c.startsWith('removeDeck:')), 'deleting removes the pictures and the queue entry');
+  // a PDF goes through the PDF reader
+  t = await boot({ deckFiles: [{ path: 'C:/x/Notes.pdf', name: 'Notes.pdf' }] }); ({ $, key, sent, CP, w } = t); CP.showTab('ppt'); $('pptImport').click(); await wait(80);
+  ok(CP.getDecks().length === 1 && CP.getDecks()[0].kind === 'pdf' && CP.getDecks()[0].count === 2 && CP.getDecks()[0].urls[1].endsWith('slide-002.jpg') && $('pptList').textContent.includes('PDF'), 'a PDF becomes a deck of pictures, one per page');
+  // PowerPoint missing
+  t = await boot({ deckFiles: [{ path: 'C:/x/A.pptx', name: 'A.pptx' }], deckResult: { ok: false, error: 'Microsoft PowerPoint is not installed on this computer. Open the deck in any program, save it as a PDF, and import the PDF instead.' } }); ({ $, key, sent, CP, w } = t); CP.showTab('ppt'); $('pptImport').click(); await wait(80);
+  ok(CP.getDecks().length === 0 && t.modals() === 1 && w.document.querySelector('.modal').textContent.includes('not installed'), 'without PowerPoint you get a clear message and no half-made deck'); ok(t.calls.some((c) => c.startsWith('removeDeck:')), 'and the leftovers are cleaned up'); t.modalBtn('Close').click();
+  $('pptTest').click(); await wait(30); ok($('toast').textContent.includes('PowerPoint 16.0'), 'Test PowerPoint reports the version');
+  t = await boot({ pptTest: { ok: false, error: 'Microsoft PowerPoint is not installed on this computer.' } }); ({ $, CP, w } = t); CP.showTab('ppt'); $('pptTest').click(); await wait(30); ok(t.modals() === 1 && w.document.querySelector('.modal').textContent.includes('not installed'), 'Test PowerPoint explains when it is missing');
+  // decks are remembered
+  t = await boot({ data: { settings: { firstRun: false }, decks: [{ id: 'dk1', name: 'Old deck', kind: 'pptx', src: 'C:/x/o.pptx', count: 2, urls: ['file:///o/1.jpg', 'file:///o/2.jpg'], notes: [], fit: 'contain' }] } }); ({ $, CP } = t); CP.showTab('ppt'); ok($('pptList').textContent.includes('Old deck') && CP.getDecks().length === 1, 'saved decks come back when the app starts');
+
   // ================= Crash recovery =================
   t = await boot(); ({ $, key, typeStr, CP, w } = t);
   CP.setQueue([{ t: 'verse', v: 'KJV', bi: 42, ch: 3, v1: 16, v2: 16 }, { t: 'verse', v: 'ASV', bi: 18, ch: 23, v1: 1, v2: 1 }]);

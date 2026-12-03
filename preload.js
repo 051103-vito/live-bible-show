@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('presenter', {
   setZoom: (f) => webFrame.setZoomFactor(f),
   pickSongFiles: inv('songs:pickFiles'), pickSongFolder: inv('songs:pickFolder'),
   importMedia: inv('media:import'), removeMedia: inv('media:remove'), revealFile: inv('media:reveal'),
+  pickDecks: inv('deck:pick'), beginDeck: inv('deck:begin'), exportDeck: inv('deck:export'), readDeckFile: inv('deck:readFile'), saveDeckImage: inv('deck:saveImage'), removeDeck: inv('deck:remove'), revealDeck: inv('deck:reveal'), cancelDeck: inv('deck:cancel'), testPowerPoint: inv('deck:test'),
+  onDeckProgress: (fn) => ipcRenderer.on('deck-progress', (_e, p) => fn(p)),
   outputCmd: (c) => ipcRenderer.send('output-cmd', c), mediaStatus: (s) => ipcRenderer.send('media-status', s),
   framesOn: (on) => ipcRenderer.send('frames', on), onFrame: (fn) => ipcRenderer.on('output-frame', (_e, f) => fn(f)), restartApp: inv('app:restart'),
   onCmd: (fn) => ipcRenderer.on('cmd', (_e, c) => fn(c)), onMediaStatus: (fn) => ipcRenderer.on('media-status', (_e, s) => fn(s)),

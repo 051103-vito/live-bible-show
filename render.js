@@ -21,7 +21,9 @@ window.StageRender = (() => {
     c.append(bg);
   }
 
-  let prepared = null, liveVideo = null;
+  let prepared = null, liveVideo = null, warmImages = [];
+  // Load the next slides' pictures ahead of time so moving to them is instant.
+  function preloadImages(urls) { warmImages = (urls || []).filter(Boolean).map((u) => { const i = new Image(); i.src = u; return i; }); }
   // Load a video in the output ahead of time so Go live starts it at once.
   function prepare(url) { if (!url || (prepared && prepared.url === url)) return; const v = el('video', 'media'); v.preload = 'auto'; v.src = url; v.muted = true; v.load(); prepared = { url, el: v }; }
   function draw(stage, s, opts) {
@@ -93,5 +95,5 @@ window.StageRender = (() => {
     const c = stage.querySelector('.canvas'), k = Math.min(stage.clientWidth / 1920, stage.clientHeight / 1080);
     c.style.transform = 'scale(' + k + ')'; c.style.left = (stage.clientWidth - 1920 * k) / 2 + 'px'; c.style.top = (stage.clientHeight - 1080 * k) / 2 + 'px';
   }
-  return { W: 1920, H: 1080, draw, fit, mmss, FONT_LIST, fontStack, prepare, liveVideo: () => liveVideo };
+  return { W: 1920, H: 1080, draw, fit, mmss, FONT_LIST, fontStack, prepare, preloadImages, liveVideo: () => liveVideo };
 })();

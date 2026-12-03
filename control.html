@@ -7,7 +7,7 @@
   <div id="restore" class="banner restore" hidden></div>
   <div class="top">
     <div class="logo"><i></i><span id="appName">Live Bible Show</span></div>
-    <div class="nav" id="nav"><button data-tab="songs">Songs</button><button data-tab="media">Media</button><button data-tab="bible" class="on">Bible</button><button data-tab="ann">Announce</button></div>
+    <div class="nav" id="nav"><button data-tab="songs">Songs</button><button data-tab="media">Media</button><button data-tab="ppt">PowerPoint</button><button data-tab="bible" class="on">Bible</button><button data-tab="ann">Announce</button></div>
     <span class="sp"></span>
     <div class="seg" id="modeSeg" title="Direct: Enter and the verse arrows go live at once. Studio: preview first, then take."><button id="mStudio">Studio</button><button id="mDirect" class="on">Direct</button></div>
     <button id="btnTake" class="go take">Take <kbd>Enter</kbd></button>
@@ -21,7 +21,7 @@
   <div class="grid" id="grid">
     <div class="col" id="colL">
       <div class="pn" id="pnLib">
-        <div class="tabs" id="libTabs"><span data-tab="songs">Songs</span><span data-tab="media">Media</span><span data-tab="bible" class="on">Bible</span><span data-tab="ann">Announce</span></div>
+        <div class="tabs" id="libTabs"><span data-tab="songs">Songs</span><span data-tab="media">Media</span><span data-tab="ppt">PowerPoint</span><span data-tab="bible" class="on">Bible</span><span data-tab="ann">Announce</span></div>
 
         <section id="tab-bible" class="tab">
           <div class="hd"><div class="box"><input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Type a book: gen, exo, 1jo"><span id="hint"></span></div>
@@ -39,6 +39,12 @@
           <div class="row-btns"><button id="songImport">Import .txt files</button><button id="songFolder">Import a folder</button><button id="songNew">New song</button></div>
           <div id="songList" class="list"></div>
           <div class="tool"><button id="songEdit">Edit</button><button id="songDel">Delete</button><span class="sp"></span><button id="songLive" class="go">Go live</button><button id="songAdd" class="go">Add to queue</button></div>
+        </section>
+
+        <section id="tab-ppt" class="tab" hidden>
+          <div class="row-btns"><button id="pptImport">Import PowerPoint or PDF…</button><button id="pptTest" title="Check that PowerPoint can be used from this app">Test PowerPoint</button></div>
+          <div id="pptList" class="list"></div>
+          <div class="tool"><button id="pptDel">Delete</button><span class="sp"></span><button id="pptLive" class="go">Go live</button><button id="pptAdd" class="go">Add to queue</button></div>
         </section>
 
         <section id="tab-media" class="tab" hidden>
@@ -63,6 +69,7 @@
       <div class="pn" id="pnLive">
         <div class="tabs"><span class="on">Live slides</span><small id="liveTitle" class="dim"></small></div>
         <div id="slides" class="slides"></div>
+        <div id="notesBar" class="notes" hidden></div>
         <div class="tool"><button id="slPrev">‹ Previous slide</button><button id="slNext">Next slide ›</button><span class="sp"></span><span class="dim" id="slInfo"></span></div>
       </div>
     </div>
@@ -87,7 +94,7 @@
   <div class="foot"><span id="mode">Direct</span><span id="out">Output: checking...</span><span id="ver" class="dim"></span><span class="sp"></span><span class="dim">Right Arrow or Space: next part. Enter: go live. Esc: new reference.</span></div>
 </div>
 <div id="modalRoot"></div><div id="toast" class="toast" role="status"></div>
-<script src="bible.js"></script><script src="bible-import.js"></script><script src="search.js"></script><script src="songparse.js"></script><script src="sample-songs.js"></script><script src="render.js"></script>
+<script src="bible.js"></script><script src="bible-import.js"></script><script src="search.js"></script><script src="songparse.js"></script><script src="vendor/pdfjs/pdf.min.js"></script><script src="pdfslides.js"></script><script src="sample-songs.js"></script><script src="render.js"></script>
 <script src="control.js"></script>
-<script src="ui-songs.js"></script><script src="ui-media.js"></script><script src="ui-announce.js"></script><script src="ui-themes.js"></script><script src="ui-layout.js"></script><script src="ui-services.js"></script><script src="ui-bibleimport.js"></script><script src="ui-settings.js"></script><script src="ui-player.js"></script><script src="ui-nav.js"></script><script src="ui-context.js"></script><script src="ui-boot.js"></script>
+<script src="ui-songs.js"></script><script src="ui-media.js"></script><script src="ui-decks.js"></script><script src="ui-announce.js"></script><script src="ui-themes.js"></script><script src="ui-layout.js"></script><script src="ui-services.js"></script><script src="ui-bibleimport.js"></script><script src="ui-settings.js"></script><script src="ui-player.js"></script><script src="ui-nav.js"></script><script src="ui-context.js"></script><script src="ui-boot.js"></script>
 </body></html>

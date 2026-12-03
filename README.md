@@ -30,6 +30,14 @@ Selected = blue with a soft glow. Live = green with a soft glow.
 
 Your songs, queue, settings and media are kept in `%APPDATA%\lectern`. Updating or reinstalling does not touch them.
 
+## PowerPoint and PDF
+The **PowerPoint** tab turns each slide of a deck into a picture and shows it like any other slide.
+- **Import PowerPoint or PDF** opens the Windows file window (`.pptx`, `.ppt`, `.pps`, `.ppsx`, `.pdf`). On Windows with Microsoft PowerPoint installed, PowerPoint itself exports the slides. A PDF always works, with or without PowerPoint.
+- Slides appear as pictures in the Live slides panel. Arrow keys and a presenter clicker (PageDown and PageUp) step through them and go live.
+- Speaker notes show on the control screen only.
+- Decks go into the queue. Right-click a deck for Aspect ratio, Import again (after you change the file), Rename, Show in folder and Delete.
+- Animations, transitions and embedded video or sound inside a deck are not played (the slide is shown as a picture). **Test PowerPoint** checks that PowerPoint can be reached.
+
 ## Videos
 Best format: **MP4 with H.264 video and AAC audio, 1080p**. Videos play in the small Preview and Live screens as well as on the output. 4K videos play on the output only (a picture is shown in the small screens). WMV, AVI and MKV files are not played directly yet; convert them to MP4 first (HandBrake is free).
 
@@ -82,5 +90,3 @@ Leave `dataFolder` in `app-info.json` alone so people keep their songs.
 
 ## Licence and credits
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
-"# Live-Bible-Show" 
-"# Live-Bible-Show" 
