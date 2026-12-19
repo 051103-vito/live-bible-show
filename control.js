@@ -10,7 +10,7 @@
 
   // ---------- settings ----------
   const baseTheme = () => ({ bg: { type: 'gradient', from: '#14307a', to: '#0a1a4a' }, color: '#ffffff', refColor: '#f5c542', weight: 600, shadow: true, pos: 'center', maxSize: 100, font: 'inter', lineHeight: 1.25, letterSpacing: 0, align: 'center', textCase: 'none', padX: 9, padY: 10, refSize: 54, refPos: 'top', outline: 0, outlineColor: '#000000' });
-  CP.defaults = () => ({ miniVideo: true, uiScale: 1, hiddenBibles: [], firstRun: true, mode: 'direct', clicker: true, lowPerf: false, outputDisplay: 'auto', updates: true, locked: true, layoutName: 'Default', layouts: {}, linesPerSlide: 4, version: 'KJV', themes: { bible: baseTheme(), song: baseTheme(), announce: baseTheme() } });
+  CP.defaults = () => ({ miniVideo: true, uiScale: 1, hiddenBibles: [], firstRun: true, mode: 'direct', clicker: true, lowPerf: false, outputDisplay: 'auto', updates: true, locked: true, layoutName: 'Default', layouts: {}, linesPerSlide: 4, version: 'KJV', themes: { bible: baseTheme(), song: baseTheme(), announce: baseTheme(), countdown: Object.assign(baseTheme(), { countSize: 300 }) } });
   CP.saveSettings = () => presenter.storeSet('settings', CP.settings);
   CP.theme = (key) => {
     const t = JSON.parse(JSON.stringify((CP.settings.themes && CP.settings.themes[key]) || baseTheme()));
@@ -237,7 +237,7 @@
   // Live slides panel (bottom left): the slides of whatever is selected
   CP.slides = { items: [], isSel: () => false, isLive: () => false, pick() {}, live() {} };
   function renderSlides() {
-    const box = $('slides'); box.textContent = ''; $('notesBar').hidden = true;
+    const box = $('slides'); box.textContent = ''; $('notesBar').hidden = true; box.closest('.pn').classList.remove('playing');
     const S = CP.slides; $('liveTitle').textContent = S.title || '';
     if (!S.items.length) { box.append(el('div', 'empty', S.title ? 'This item is one full-screen slide. Use Go live.' : 'Select a verse or a song and its slides appear here.')); $('slInfo').textContent = ''; return; }
     S.items.forEach((it, i) => {
@@ -355,7 +355,7 @@
   };
   // Clicking an item only SELECTS it (blue, shown in Preview). Only the Go live button puts it on screen (green).
   function openItem(i, live) { if (!queue.length) return; const it = queue[clamp(i, 0, queue.length - 1)], T = CP.types[it.t]; if (T) T.open(it, live); }
-  function qStep(d) { if (!queue.length) return; const at = queue.findIndex((it) => CP.types[it.t] && CP.types[it.t].isSel(it)); openItem(at < 0 ? (d > 0 ? 0 : queue.length - 1) : at + d, false); }
+  function qStep(d, live) { if (!queue.length) return; const at = queue.findIndex((it) => CP.types[it.t] && CP.types[it.t].isSel(it)); openItem(at < 0 ? (d > 0 ? 0 : queue.length - 1) : at + d, !!live); }
   CP.qStep = qStep;
   qlist.addEventListener('click', (e) => {
     const row = e.target.closest('.qi'); if (!row) return;
@@ -391,8 +391,8 @@
   $('mStudio').onclick = () => CP.setMode(true); $('mDirect').onclick = () => CP.setMode(false);
   $('btnTake').onclick = () => CP.take();
   function black() { if (program.mode === 'black') CP.setProgram(CP.beforeBlack || { mode: 'clear', theme: CP.theme('bible') }); else { CP.beforeBlack = program; CP.setProgram({ mode: 'black' }); } }
-  CP.black = black; CP.clear = () => CP.setProgram({ mode: 'clear', theme: CP.theme('bible') }); CP.logo = () => CP.setProgram({ mode: 'logo', text: CP.appName || 'Welcome', theme: CP.theme('bible') });
-  $('btnBlack').onclick = $('btnBlack2').onclick = black; $('btnClear').onclick = CP.clear; $('btnLogo').onclick = CP.logo;
+  CP.black = black; CP.clear = () => CP.setProgram({ mode: 'clear', theme: CP.theme('bible') }); CP.logo = () => { const lg = CP.settings.logo, m = lg && CP.mediaItem && CP.mediaItem(lg.id); if (m && m.kind !== 'countdown' && CP.logoState) CP.setProgram(CP.logoState(m)); else CP.setProgram({ mode: 'logo', text: CP.appName || 'Welcome', theme: CP.theme('bible') }); };
+  $('btnBlack2').onclick = black; $('btnClear').onclick = CP.clear; $('btnLogo').onclick = CP.logo;
   $('bibNext').onclick = () => moveVerse(1); $('bibPrev').onclick = () => moveVerse(-1);
   $('slNext').onclick = () => CP.step(1); $('slPrev').onclick = () => CP.step(-1);
 

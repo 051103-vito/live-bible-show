@@ -14,7 +14,7 @@ FONT (fonts/)
 - Inter. Copyright The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1.
   The licence text is in fonts/Inter-LICENSE.txt.
 
-- Lora, Source Serif 4, Playfair Display, Montserrat. SIL Open Font License 1.1. Licence texts are in fonts/*-LICENSE.txt.
+- Plus Jakarta Sans, Lora, Source Serif 4, Playfair Display, Montserrat. SIL Open Font License 1.1. Licence texts are in fonts/*-LICENSE.txt.
 
 WORD MEANINGS (lang/)
 - WordNet 3.0, Copyright 2006 Princeton University. Used to find words with a similar meaning when searching.

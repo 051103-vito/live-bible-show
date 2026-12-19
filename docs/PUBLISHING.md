@@ -37,4 +37,4 @@ Unsigned installers show *Windows protected your PC*. It still works (More info,
 ## If something goes wrong
 - *The workflow says to fill in the placeholders*: you still have `YOUR-GITHUB-NAME` in `app-info.json` or `package.json`.
 - *The workflow says the tag does not match*: change `version` in `package.json` to match the tag, commit, and tag again.
-- *An update does not appear*: the release must be public (not a draft) and its version must be higher than the installed one.
+- *An update does not appear*: the release must be public (not a draft) and its version must be higher than the installed one. In the app, Settings, Updates, "Check for updates" says what went wrong. If a release shows as **Draft** on the Releases page, open it and click **Publish release**. Installed copies only see published releases. Updates also only work in the installed app, not when started with `npm start`.

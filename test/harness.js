@@ -2,7 +2,7 @@
 const { JSDOM } = require('jsdom'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const kjv = JSON.parse(read('data/kjv.json')), asv = JSON.parse(read('data/asv.json')), th = JSON.parse(read('lang/thesaurus.json'));
-const FILES = ['bible.js', 'bible-import.js', 'search.js', 'songparse.js', 'sample-songs.js', 'pdfslides.js', 'render.js', 'control.js', 'ui-songs.js', 'ui-media.js', 'ui-decks.js', 'ui-announce.js', 'ui-themes.js', 'ui-layout.js', 'ui-services.js', 'ui-bibleimport.js', 'ui-settings.js', 'ui-player.js', 'ui-nav.js', 'ui-context.js', 'ui-boot.js'];
+const FILES = ['bible.js', 'bible-import.js', 'search.js', 'songparse.js', 'sample-songs.js', 'pdfslides.js', 'render.js', 'control.js', 'ui-songs.js', 'ui-media.js', 'ui-countdown.js', 'ui-decks.js', 'ui-announce.js', 'ui-themes.js', 'ui-layout.js', 'ui-services.js', 'ui-bibleimport.js', 'ui-settings.js', 'ui-player.js', 'ui-nav.js', 'ui-context.js', 'ui-boot.js'];
 process.on('unhandledRejection', (e) => console.log('UNHANDLED:', e && e.stack || e));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms) { const t = Date.now(); while (Date.now() - t < (ms || 15000)) { if (fn()) return true; await wait(10); } throw new Error('timed out waiting'); }
@@ -30,10 +30,10 @@ async function boot(opts) {
     readDeckFile: async () => new Uint8Array([1, 2, 3]), saveDeckImage: async (id, n) => 'file:///decks/' + id + '/slide-' + String(n).padStart(3, '0') + '.jpg',
     removeDeck: async (id) => { calls.push('removeDeck:' + id); return true; }, revealDeck: async (id) => { calls.push('revealDeck:' + id); return true; }, cancelDeck: async () => { calls.push('cancelDeck'); return true; },
     testPowerPoint: async () => opts.pptTest || { ok: true, version: '16.0' }, onDeckProgress: (f) => { w._deckProg = f; },
-    outputCmd: (c) => { cmds.push(c); }, framesOn: (on) => { calls.push('frames:' + on); }, onFrame: (f) => { w._frame = f; }, restartApp: async () => { calls.push('restart'); }, mediaStatus() {}, onMediaStatus: (f) => { w._status = f; }, revealFile: async (f) => { calls.push('reveal:' + f); return true; },
+    outputCmd: (c) => { cmds.push(c); }, framesOn: (on) => { calls.push('frames:' + on); }, onFrame: (f) => { w._frame = f; }, restartApp: async () => { calls.push('restart'); }, setFullscreen: async (v) => { calls.push('fullscreen:' + v); }, mediaStatus() {}, onMediaStatus: (f) => { w._status = f; }, revealFile: async (f) => { calls.push('reveal:' + f); return true; },
     pickSongFiles: async () => opts.files || [], pickSongFolder: async () => opts.files || [], importMedia: async () => opts.media || [], removeMedia: async () => true,
     backupExport: async () => ({ ok: true }), backupImport: async () => ({ ok: true }), reload: async () => { calls.push('reload'); },
-    updateCheck: async () => ({ ok: false }), updateDownload: async () => { calls.push('download'); }, updateInstall: async () => { calls.push('install'); }
+    updateCheck: async () => ({ ok: opts.canUpdate !== false }), updateDownload: async () => { calls.push('download'); }, updateInstall: async () => { calls.push('install'); }
   };
   w.addEventListener('error', (e) => console.log('PAGE ERROR:', e.message));
   // a pretend PDF reader and canvas, so PDF import can be tested without a real browser

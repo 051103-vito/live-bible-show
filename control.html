@@ -1,27 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Live Bible Show</title>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="stage.css"><link rel="stylesheet" href="control.css">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="stage.css"><link rel="stylesheet" href="control.css"><link rel="stylesheet" href="theme.css">
 </head><body>
 <div class="app" id="app">
   <div id="banner" class="banner" hidden></div>
   <div id="restore" class="banner restore" hidden></div>
   <div class="top">
-    <div class="logo"><i></i><span id="appName">Live Bible Show</span></div>
+    <div class="logo"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2a1306" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg></i><span id="appName">Live Bible Show</span></div>
     <div class="nav" id="nav"><button data-tab="songs">Songs</button><button data-tab="media">Media</button><button data-tab="ppt">PowerPoint</button><button data-tab="bible" class="on">Bible</button><button data-tab="ann">Announce</button></div>
     <span class="sp"></span>
     <div class="seg" id="modeSeg" title="Direct: Enter and the verse arrows go live at once. Studio: preview first, then take."><button id="mStudio">Studio</button><button id="mDirect" class="on">Direct</button></div>
     <button id="btnTake" class="go take">Take <kbd>Enter</kbd></button>
     <span id="liveInd" class="liveind"><i></i><b>STANDBY</b></span>
-    <button id="btnBlack">Black <kbd>F2</kbd></button>
-    <button id="btnLayout">Layout <span aria-hidden="true">▾</span></button>
+    <button id="btnLayout" class="ic" aria-label="Layout" title="Layout: choose or save a panel arrangement"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
     <button id="btnLock" class="ic" aria-label="Layout locked" title="Layout is locked. Click to unlock."></button>
-    <button id="btnThemes">Themes</button>
-    <button id="btnSettings">Settings</button>
+    <button id="btnThemes" class="ic" aria-label="Slide themes" title="Slide themes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 21a2.5 2.5 0 0 1 0-5h1.5a2 2 0 0 0 0-4"/></svg></button>
+    <button id="btnSettings" class="ic" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </div>
   <div class="grid" id="grid">
     <div class="col" id="colL">
       <div class="pn" id="pnLib">
-        <div class="tabs" id="libTabs"><span data-tab="songs">Songs</span><span data-tab="media">Media</span><span data-tab="ppt">PowerPoint</span><span data-tab="bible" class="on">Bible</span><span data-tab="ann">Announce</span></div>
 
         <section id="tab-bible" class="tab">
           <div class="hd"><div class="box"><input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Type a book: gen, exo, 1jo"><span id="hint"></span></div>
@@ -48,7 +46,8 @@
         </section>
 
         <section id="tab-media" class="tab" hidden>
-          <div class="row-btns"><button id="mediaImport">Import images and videos</button><button id="mediaCount">New countdown</button></div>
+          <div class="row-btns"><button id="mediaImport">Import images and videos</button><button id="mediaCount">New countdown</button><input id="mediaSearch" class="msearch" type="search" placeholder="Search all media by name…" aria-label="Search media by name" autocomplete="off"></div>
+          <div id="mediaFolders" class="fold" role="tablist" aria-label="Media folders"></div>
           <div id="mediaGrid" class="mgrid"></div>
           <div class="tool"><button id="mediaBg">Use as background</button><button id="mediaDel">Delete</button><span class="sp"></span><button id="mediaLive" class="go">Go live</button><button id="mediaAdd" class="go">Add to queue</button></div>
         </section>
@@ -96,5 +95,5 @@
 <div id="modalRoot"></div><div id="toast" class="toast" role="status"></div>
 <script src="bible.js"></script><script src="bible-import.js"></script><script src="search.js"></script><script src="songparse.js"></script><script src="vendor/pdfjs/pdf.min.js"></script><script src="pdfslides.js"></script><script src="sample-songs.js"></script><script src="render.js"></script>
 <script src="control.js"></script>
-<script src="ui-songs.js"></script><script src="ui-media.js"></script><script src="ui-decks.js"></script><script src="ui-announce.js"></script><script src="ui-themes.js"></script><script src="ui-layout.js"></script><script src="ui-services.js"></script><script src="ui-bibleimport.js"></script><script src="ui-settings.js"></script><script src="ui-player.js"></script><script src="ui-nav.js"></script><script src="ui-context.js"></script><script src="ui-boot.js"></script>
+<script src="ui-songs.js"></script><script src="ui-media.js"></script><script src="ui-countdown.js"></script><script src="ui-decks.js"></script><script src="ui-announce.js"></script><script src="ui-themes.js"></script><script src="ui-layout.js"></script><script src="ui-services.js"></script><script src="ui-bibleimport.js"></script><script src="ui-settings.js"></script><script src="ui-player.js"></script><script src="ui-nav.js"></script><script src="ui-context.js"></script><script src="ui-boot.js"></script>
 </body></html>

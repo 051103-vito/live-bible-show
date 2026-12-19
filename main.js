@@ -48,10 +48,14 @@ function createOutput() {
 function scheduleRebuild() { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(createOutput, 600); }
 
 function createControl() {
-  control = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 680, backgroundColor: '#0c0c0e', autoHideMenuBar: true, title: info.name, webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false } });
+  control = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 680, show: false, backgroundColor: '#0a0908', autoHideMenuBar: true, title: info.name, webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false } });
+  // Always open big: maximized (or true full screen if chosen in Settings). Never minimized.
+  let shown = false;
+  const showBig = () => { if (shown || !control || control.isDestroyed()) return; shown = true; const s = store.get('settings', {}) || {}; if (s.startFullscreen) control.setFullScreen(true); else control.maximize(); control.show(); control.focus(); };
+  control.once('ready-to-show', showBig); setTimeout(showBig, 5000);
   control.loadFile('control.html');
   control.webContents.on('did-finish-load', () => send('output-info', outputInfo()));
-  control.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F12') control.webContents.toggleDevTools(); });   // F12 shows the developer tools if something needs investigating
+  control.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F12') control.webContents.toggleDevTools(); if (i.type === 'keyDown' && i.key === 'F11') { control.setFullScreen(!control.isFullScreen()); e.preventDefault(); } });   // F12 shows the developer tools if something needs investigating
   control.webContents.on('render-process-gone', (_e, d) => { log('control process gone: ' + d.reason); setTimeout(() => { if (control && !control.isDestroyed()) control.reload(); }, 400); });
   control.on('closed', () => app.quit());
 }
@@ -64,7 +68,8 @@ function setupUpdater() {
   autoUpdater.on('update-not-available', () => send('update', { state: 'none' }));
   autoUpdater.on('download-progress', (p) => send('update', { state: 'downloading', percent: Math.round(p.percent || 0) }));
   autoUpdater.on('update-downloaded', (i) => send('update', { state: 'ready', version: i.version }));
-  autoUpdater.on('error', (e) => { log('updater ' + e); send('update', { state: 'error' }); });
+  autoUpdater.on('checking-for-update', () => send('update', { state: 'checking' }));
+  autoUpdater.on('error', (e) => { log('updater ' + e); send('update', { state: 'error', message: String((e && e.message) || e).split('\n')[0].slice(0, 300) }); });
 }
 const canUpdate = () => !!autoUpdater && app.isPackaged;
 
@@ -86,6 +91,7 @@ function framesOn(on) {
   }, 500);
 }
 ipcMain.on('frames', (_e, on) => framesOn(!!on));
+ipcMain.handle('win:fullscreen', (_e, on) => { if (control && !control.isDestroyed()) { control.setFullScreen(!!on); if (!on) control.maximize(); } return true; });
 ipcMain.handle('app:restart', () => { app.relaunch(); app.exit(0); return true; });
 ipcMain.on('set-state', (_e, next) => { state = next; if (output && !output.isDestroyed()) output.webContents.send('state', state); });
 ipcMain.handle('get-info', () => outputInfo());

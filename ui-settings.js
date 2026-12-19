@@ -3,6 +3,8 @@
   const CP = window.CP, $ = CP.$, el = CP.el;
   let info = { name: 'Live Bible Show', version: '', packaged: false };
   CP.setInfo = (i) => { info = i; };
+  let manual = false, statusEl = null, lastCheck = '';
+  const stamp = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const isLive = () => ['text', 'media', 'countdown', 'logo'].includes(CP.getProgram().mode);
   const field = (label, input) => { const l = el('label', '', label); l.append(input); return l; };
   const check = (label, val, cb) => { const l = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.checked = !!val; c.onchange = () => cb(c.checked); l.append(c, document.createTextNode(label)); return l; };
@@ -28,6 +30,7 @@
     body.append(h('Slides'));
     const lps = el('input'); lps.type = 'number'; lps.min = 1; lps.max = 8; lps.value = CP.settings.linesPerSlide || 4; lps.onchange = () => { CP.settings.linesPerSlide = Math.max(1, Math.min(8, +lps.value || 4)); CP.saveSettings(); };
     body.append(field('Most lines on one song slide (applies to songs without their own setting)', lps));
+    body.append(h('Window'), check('Open in full screen with no title bar (otherwise the app opens maximized). F11 switches at any time.', !!CP.settings.startFullscreen, (v) => { CP.settings.startFullscreen = v; CP.saveSettings(); presenter.setFullscreen(v); }));
     body.append(h('Video'), check('Play videos in the small Preview and Live screens (turn off on a slow computer)', CP.settings.miniVideo !== false, (v) => { CP.settings.miniVideo = v; CP.saveSettings(); CP.drawMonitors(); }), check('Use software video decoding (try this if a video shows a white or green picture; the app restarts)', CP.settings.softwareVideo, (v) => { CP.settings.softwareVideo = v; CP.saveSettings(); CP.confirm('Restart needed', 'The app must restart for this to take effect. Restart now?', () => presenter.restartApp(), 'Restart'); }), el('div', 'dim', 'Software decoding works on every computer but is heavier. 4K videos may stutter, so a 1080p copy is best.'));
     body.append(h('Keys'), check('Clicker keys: PageDown and PageUp move one verse or slide and go live (chapters move to Ctrl+PageUp and Ctrl+PageDown)', CP.settings.clicker !== false, (v) => { CP.settings.clicker = v; CP.saveSettings(); }));
     body.append(check('Low performance mode (no glow or animation, for slow computers)', CP.settings.lowPerf, (v) => { CP.settings.lowPerf = v; document.body.classList.toggle('low', v); CP.saveSettings(); }));
@@ -55,8 +58,8 @@
     drawBibles();
     body.append(el('div', 'dim', 'To add a Bible, click + Import next to the version tabs in the Bible tab.'));
     body.append(h('Updates'));
-    const ust = el('div', 'dim', 'Version ' + info.version + (info.packaged ? '' : ' (development copy, updates are off)'));
-    const uc = el('button', '', 'Check for updates'); uc.onclick = async () => { const r = await presenter.updateCheck(); ust.textContent = r.ok ? 'Checking...' : 'Updates only work in the installed app.'; };
+    const ust = el('div', 'dim', 'Version ' + info.version + (info.packaged ? '' : ' (this is a development copy, so updates are off)') + (lastCheck ? '. ' + lastCheck : ''));
+    const uc = el('button', '', 'Check for updates'); uc.onclick = async () => { manual = true; statusEl = ust; const r = await presenter.updateCheck(); if (!r.ok) { manual = false; ust.textContent = 'Updates only work in the installed app (not in a development copy).'; } else ust.textContent = 'Version ' + info.version + '. Checking...'; };
     body.append(ust, check('Check for updates when the app starts', CP.settings.updates !== false, (v) => { CP.settings.updates = v; CP.saveSettings(); })); const row3 = el('div', 'row-btns'); row3.style.padding = '0'; row3.append(uc); body.append(row3);
     body.append(h('Backup'));
     const ex = el('button', '', 'Save a backup file'), im = el('button', '', 'Restore from a backup file');
@@ -93,7 +96,11 @@
     else if (u.state === 'ready') {
       msg.textContent = 'Version ' + u.version + ' is ready. It installs when you close the app.'; const r = el('button', 'go mini', 'Restart now'); r.disabled = isLive(); r.title = r.disabled ? 'Not while something is on screen' : '';
       const unlock = () => { r.disabled = isLive(); r.title = r.disabled ? 'Not while something is on screen' : ''; }; CP.on('program', unlock); r.onclick = () => presenter.updateInstall(); paint([tag, msg, sp, r, x]);
-    } else if (u.state === 'none') { if (!banner.hidden) banner.hidden = true; CP.toast('You have the latest version.'); }
-    else paint([]);
+    } else if (u.state === 'checking') { if (statusEl && manual) statusEl.textContent = 'Version ' + info.version + '. Checking GitHub...'; }
+    else if (u.state === 'none') { if (!banner.hidden) banner.hidden = true; lastCheck = 'Checked at ' + stamp() + ': you have the latest version.'; if (statusEl) statusEl.textContent = 'Version ' + info.version + '. ' + lastCheck; if (manual) CP.toast('You have the latest version (' + info.version + ').'); manual = false; }
+    else if (u.state === 'error') {
+      lastCheck = 'Checked at ' + stamp() + ': it did not work.'; if (statusEl) statusEl.textContent = 'Version ' + info.version + '. ' + lastCheck;
+      if (manual) CP.modal({ title: 'Could not check for updates', body: 'The list of new versions on GitHub could not be read.\n\nCommon reasons: there is no internet, the new version on GitHub is still a draft (open the Releases page, open that version and click Publish release), or the new version has no latest.yml file.\n\nDetails: ' + (u.message || 'unknown') }); manual = false; paint([]);
+    } else paint([]);
   });
 })();

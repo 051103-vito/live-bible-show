@@ -30,6 +30,17 @@ Selected = blue with a soft glow. Live = green with a soft glow.
 
 Your songs, queue, settings and media are kept in `%APPDATA%\lectern`. Updating or reinstalling does not touch them.
 
+## Media
+Pictures, videos and countdowns live in the **Media** tab. Folder chips (All, Images, Videos, Countdowns, and your own) sit above the tiles, and the search box finds files by name across every folder. Drag a tile onto a folder name, or right-click, Move to folder.
+- **Backgrounds in one click:** the star on a tile, or right-click, Set as background, then Bible, Songs, Announcements, Countdown or Everything.
+- **Logo screen:** right-click a picture or video, Use as the logo screen. The Logo button (F4) then shows it.
+- **Countdowns:** Start, Pause, Reset, plus or minus a minute, set the length, count to a time of day, a message above the clock, what happens at zero (stay, go black, go live with the next queue item, show a message), and a last-seconds warning. The look has its own Countdown tab in Themes.
+
+## The look
+Soft black with orange accents. Liquid-glass is used only on the top navigation and the Studio/Direct switch, never behind text you read, and the **Low performance mode** in Settings turns it into plain fills for slow computers. Layout, Lock, Themes and Settings are icons in the top bar. The app opens maximized every time (Settings can switch it to true full screen; F11 also toggles it).
+
+Developers: `python3 tools/shots.py OUTDIR 1920x1080 1440x900 1366x768` (with `python3 -m http.server 8765` running in this folder) takes screenshots of every screen in a real browser and lists any text that does not fit its box.
+
 ## PowerPoint and PDF
 The **PowerPoint** tab turns each slide of a deck into a picture and shows it like any other slide.
 - **Import PowerPoint or PDF** opens the Windows file window (`.pptx`, `.ppt`, `.pps`, `.ppsx`, `.pdf`). On Windows with Microsoft PowerPoint installed, PowerPoint itself exports the slides. A PDF always works, with or without PowerPoint.
@@ -39,7 +50,7 @@ The **PowerPoint** tab turns each slide of a deck into a picture and shows it li
 - Animations, transitions and embedded video or sound inside a deck are not played (the slide is shown as a picture). **Test PowerPoint** checks that PowerPoint can be reached.
 
 ## Videos
-Best format: **MP4 with H.264 video and AAC audio, 1080p**. Videos play in the small Preview and Live screens as well as on the output. 4K videos play on the output only (a picture is shown in the small screens). WMV, AVI and MKV files are not played directly yet; convert them to MP4 first (HandBrake is free).
+Best format: **MP4 with H.264 video and AAC audio, 1080p**. Videos play in the small Preview and Live screens as well as on the output. The video controls appear the moment you click a video and control the Preview; after Go live the same bar controls the output. 4K videos play on the output only (a picture is shown in the small screens). WMV, AVI and MKV files are not played directly yet; convert them to MP4 first (HandBrake is free).
 
 ## Keys
 | Key | Does |

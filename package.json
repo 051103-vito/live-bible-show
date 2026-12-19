@@ -1,6 +1,6 @@
 {
   "name": "live-bible-show",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "description": "Free church presentation software",
   "main": "main.js",
   "author": "Live Bible Show contributors",
@@ -56,7 +56,8 @@
       {
         "provider": "github",
         "owner": "051103-vito",
-        "repo": "live-bible-show"
+        "repo": "live-bible-show",
+        "releaseType": "release"
       }
     ]
   }

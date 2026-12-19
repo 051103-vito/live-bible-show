@@ -82,9 +82,11 @@ window.StageRender = (() => {
         if (r && t.refPos === 'bottom') fg.append(x, r); else { if (r) fg.append(r); fg.append(x); }
       } else if (mode === 'logo') fg.append(el('div', 'logo', s.text || 'Welcome'));
       else if (mode === 'countdown') {
-        const num = el('div', 'count'), left = () => s.endsAt ? (s.endsAt - Date.now()) / 1000 : (s.seconds || 0);
-        if (s.label) fg.append(el('div', 'clabel', s.label));
-        num.textContent = mmss(left()); fg.append(num); if (s.endsAt) stage._tick = setInterval(() => { num.textContent = mmss(left()); }, 250);
+        const num = el('div', 'count'), left = () => s.endsAt ? (s.endsAt - Date.now()) / 1000 : (s.seconds || 0), big = t.countSize || 300;
+        num.style.fontSize = big + 'px'; if (t.weight) num.style.fontWeight = t.weight; if (t.outline > 0) { num.style.webkitTextStroke = t.outline + 'px ' + (t.outlineColor || '#000'); num.style.paintOrder = 'stroke fill'; }
+        if (s.label) { const lab = el('div', 'clabel', s.label); lab.style.color = t.color || '#fff'; fg.append(lab); }
+        const paint = () => { const l = left(); if (l <= 0 && s.endMessage) { num.textContent = s.endMessage; num.style.fontSize = Math.round(big * 0.42) + 'px'; } else num.textContent = mmss(l); num.style.color = s.warnAt && l > 0 && l <= s.warnAt ? (s.warnColor || '#ff6a5c') : (t.color || '#fff'); };
+        paint(); fg.append(num); if (s.endsAt) stage._tick = setInterval(paint, 250);
         if (t.shadow !== false) fg.style.textShadow = '0 3px 14px rgba(0,0,0,.6)';
       }
       c.append(fg);

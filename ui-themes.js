@@ -2,8 +2,8 @@
 // Hover or focus any setting and the part of the preview it changes is outlined.
 (() => {
   const CP = window.CP, $ = CP.$, el = CP.el, SR = StageRender, B = CP.B;
-  const KEYS = [['bible', 'Bible'], ['song', 'Songs'], ['announce', 'Announcements']];
-  const kindToKey = { verse: 'bible', song: 'song', ann: 'announce', quick: 'announce', countdown: 'announce' };
+  const KEYS = [['bible', 'Bible'], ['song', 'Songs'], ['announce', 'Announcements'], ['countdown', 'Countdown']];
+  const kindToKey = { verse: 'bible', song: 'song', ann: 'announce', quick: 'announce', countdown: 'countdown' };
   const GRAD = { type: 'gradient', from: '#14307a', to: '#0a1a4a' };
   const resolve = (t) => { const c = JSON.parse(JSON.stringify(t)); if (c.bg.type === 'media') { const m = CP.mediaItem(c.bg.id); c.bg = m ? { type: 'media', kind: m.kind, url: m.url, loop: true } : GRAD; } return c; };
 
@@ -19,16 +19,18 @@
   }
   const annSamples = () => [{ mode: 'text', ref: 'Welcome', text: 'Please silence your phones', cap: 'Short' }, { mode: 'text', ref: 'Youth meeting', text: 'Friday at 5 pm in the hall. Everyone between 13 and 19 is welcome. Bring a friend.', cap: 'Long' }];
 
+  const cdSamples = () => [{ mode: 'countdown', label: 'Service starts in', seconds: 272, cap: 'Counting' }, { mode: 'countdown', label: 'Service starts in', seconds: 7, warnAt: 10, warnColor: '#ff6a5c', cap: 'Last seconds' }];
   const FOR_REF = ['bible', 'announce'];
   const CONTROLS = [
     { g: 'Text' },
     { k: 'font', label: 'Font', type: 'font', a: 'body', hint: 'The letter style of the main text.' },
     { k: 'weight', label: 'Boldness', type: 'select', opts: [[400, 'Regular'], [500, 'Medium'], [600, 'Semi-bold'], [700, 'Bold'], [800, 'Extra bold']], a: 'body', hint: 'How heavy the letters look.' },
-    { k: 'maxSize', label: 'Biggest text size', type: 'range', min: 50, max: 130, step: 2, a: 'body', hint: 'Short text can grow up to this size. Long text still shrinks to fit the screen.' },
-    { k: 'lineHeight', label: 'Line spacing', type: 'range', min: 1, max: 1.8, step: 0.05, a: 'body', hint: 'The space between lines of text.' },
-    { k: 'letterSpacing', label: 'Letter spacing', type: 'range', min: -0.02, max: 0.1, step: 0.005, a: 'body', hint: 'The space between letters.' },
-    { k: 'align', label: 'Alignment', type: 'select', opts: [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']], a: 'body', hint: 'Where the text sits across the screen.' },
-    { k: 'textCase', label: 'Letter case', type: 'select', opts: [['none', 'As typed'], ['upper', 'CAPITALS']], a: 'body', hint: 'Show the text as typed or in capitals.' },
+    { k: 'maxSize', label: 'Biggest text size', type: 'range', min: 50, max: 130, step: 2, a: 'body', hint: 'Short text can grow up to this size. Long text still shrinks to fit the screen.', not: ['countdown'] },
+    { k: 'lineHeight', label: 'Line spacing', type: 'range', min: 1, max: 1.8, step: 0.05, a: 'body', hint: 'The space between lines of text.', not: ['countdown'] },
+    { k: 'letterSpacing', label: 'Letter spacing', type: 'range', min: -0.02, max: 0.1, step: 0.005, a: 'body', hint: 'The space between letters.', not: ['countdown'] },
+    { k: 'align', label: 'Alignment', type: 'select', opts: [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']], a: 'body', hint: 'Where the text sits across the screen.', not: ['countdown'] },
+    { k: 'textCase', label: 'Letter case', type: 'select', opts: [['none', 'As typed'], ['upper', 'CAPITALS']], a: 'body', hint: 'Show the text as typed or in capitals.', not: ['countdown'] },
+    { k: 'countSize', label: 'Clock size', type: 'range', min: 120, max: 420, step: 10, a: 'body', hint: 'How big the countdown numbers are.', only: ['countdown'] },
     { g: 'Reference (the book, chapter and verse line)', only: FOR_REF },
     { k: 'refSize', label: 'Reference size', type: 'range', min: 30, max: 90, step: 2, a: 'ref', hint: 'The size of the line that shows the verse reference.', only: FOR_REF },
     { k: 'refPos', label: 'Reference position', type: 'select', opts: [['top', 'Above the text'], ['bottom', 'Below the text']], a: 'ref', hint: 'Show the reference above or below the verse.', only: FOR_REF },
@@ -60,7 +62,7 @@
     const tabs = el('div', 'row-btns'); tabs.style.padding = '0';
     body.append(form, right);
 
-    const samples = () => (key === 'bible' ? bibleSamples() : key === 'song' ? songSamples(songId) : annSamples());
+    const samples = () => (key === 'bible' ? bibleSamples() : key === 'song' ? songSamples(songId) : key === 'countdown' ? cdSamples() : annSamples());
     function draw() {
       const list = samples(), th = resolve(work[key]); idx = Math.min(idx, Math.max(0, list.length - 1));
       if (list[idx]) { SR.draw(big, Object.assign({}, list[idx], { theme: th }), { mini: true }); SR.fit(big); }
@@ -97,7 +99,7 @@
       KEYS.forEach(([k, n]) => { const b = el('button', k === key ? 'on' : '', n); b.style.minHeight = '36px'; if (k === key) b.style.borderColor = 'var(--accent)'; b.onclick = () => { key = k; idx = 0; build(); buildPick(); draw(); }; tabs.append(b); });
       form.append(tabs); const t = work[key];
       CONTROLS.forEach((c) => {
-        if (c.only && !c.only.includes(key)) return;
+        if (c.only && !c.only.includes(key)) return; if (c.not && c.not.includes(key)) return;
         if (c.g) { const g = el('b', '', c.g); g.style.cssText = 'margin-top:8px;font-size:13px'; form.append(g); return; }
         form.append(control(c, t));
       });

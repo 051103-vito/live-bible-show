@@ -1,0 +1,126 @@
+/* Soft black and orange look. Layout is unchanged; this file only changes colour, type and finish.
+   The Bible reference box (.hd) is deliberately NOT restyled here. */
+:root{--bg:#0a0908;--line:rgba(255,236,220,.08);--text:#f4efe9;--dim:#a79f97;--sel:#78a8ff;--live:#46e39a;--o1:#ffd9b3;--o2:#ff9d5c;--hair:rgba(255,236,220,.09);--ghost:rgba(255,240,228,.06)}
+html,body{background:var(--bg)}
+body{font-family:Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+/* soft aurora: three static, blurred glows. No animation, so it costs almost nothing */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(640px 520px at -4% -6%,rgba(255,138,69,.20),transparent 70%),
+  radial-gradient(620px 520px at 104% 22%,rgba(184,80,31,.18),transparent 70%),
+  radial-gradient(700px 460px at 36% 112%,rgba(255,106,45,.12),transparent 70%)}
+.app{position:relative;z-index:1}
+
+/* top bar */
+.top{border-bottom:0;padding:14px 22px 8px;gap:12px}
+.logo{font:800 15px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.01em;margin-right:6px}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--o1),var(--o2));box-shadow:0 6px 18px rgba(255,150,80,.4),inset 0 1px 0 rgba(255,255,255,.6);display:grid;place-items:center}
+.nav,.seg{padding:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,240,228,.13),rgba(255,240,228,.04));border:1px solid rgba(255,236,220,.13);box-shadow:inset 0 1px 0 rgba(255,240,228,.34),0 10px 30px rgba(0,0,0,.45)}
+.nav button,.seg button{min-height:38px;margin:4px 0;padding:0 16px;border-radius:999px;font:600 13px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:0;color:#cfc6bd;white-space:nowrap}
+.nav button:first-of-type,.seg button:first-of-type{margin-left:4px}.nav button:last-of-type,.seg button:last-of-type{margin-right:4px}
+.nav button.on{color:#2a1306}.seg button.on{color:#08193a}
+.glider{top:4px;bottom:4px;border-radius:999px;background:linear-gradient(135deg,var(--o1),var(--o2));box-shadow:0 4px 18px rgba(255,150,80,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.seg .glider{background:linear-gradient(135deg,#c4d8ff,#78a4ff);box-shadow:0 4px 18px rgba(94,150,255,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.go.take{min-height:44px;padding:0 20px;border-radius:999px;font:800 14px "Plus Jakarta Sans",Inter,sans-serif;color:#03220f;box-shadow:0 8px 26px rgba(44,196,119,.4)}
+.take::after{background:linear-gradient(180deg,#6bf5b0,#2cc477)}
+.take kbd{font:600 11px Inter,sans-serif;opacity:1;padding:2px 7px;border-radius:6px;background:rgba(3,34,15,.18)}
+.liveind{font:800 11px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:.14em}
+.top .ic{width:40px;min-height:40px;height:40px;padding:0;border-radius:12px}
+.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.open{border-color:rgba(255,157,92,.7);box-shadow:0 0 14px rgba(255,157,92,.3)}
+
+/* buttons: quiet by default, green only for the actions that put things on screen */
+button,select{background:var(--ghost);border:1px solid var(--hair);border-radius:12px;min-height:40px;padding:8px 14px;font-weight:600;color:#eae3dc}
+select{padding:8px 10px}
+button:hover:not(:disabled){transform:none;border-color:rgba(255,157,92,.55);background:rgba(255,240,228,.09)}
+button:focus-visible,.split:focus-visible{outline:2px solid var(--o2);outline-offset:1px}
+.go{background:linear-gradient(180deg,#5cf0a6,#2cc477);border:0;color:#03220f;box-shadow:0 6px 20px rgba(44,196,119,.3)}
+.go:hover:not(:disabled){background:linear-gradient(180deg,#74f6b8,#36d083);border:0}
+button.mini{min-height:32px}
+kbd{opacity:.7}
+
+/* panels */
+.grid{padding:6px 22px 10px}
+.pn{border-radius:20px;border:1px solid rgba(255,236,220,.075);background:linear-gradient(180deg,#1b1816,#121010);box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 18px 40px rgba(0,0,0,.5)}
+.tabs{padding:0 14px}
+.tabs span{padding:14px 10px 12px;font:600 12.5px Inter,sans-serif}
+.tabs span.on{color:#fff;border-color:var(--o2);text-shadow:none}
+.tabs b{color:var(--dim)}
+.tool{padding:11px 14px;border-top:1px solid var(--line)}
+.ctl{border-top:1px solid var(--line);padding:10px 16px 14px}
+.row-btns{padding:14px 16px 0}
+.foot{padding:7px 24px 11px;border-top:0;color:#978f87}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,240,228,.14);border-radius:10px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+
+/* version tabs in the Bible footer */
+.tabs.vt{background:var(--ghost);border-radius:11px;padding:3px;gap:3px}
+.tabs.vt span{padding:5px 11px;border:0;border-radius:8px;font-size:12px;color:#b3aaa1}
+.tabs.vt span.on{background:rgba(255,157,92,.2);color:var(--o1);text-shadow:none}
+.tabs.vt span.imp{border:1px dashed rgba(255,236,220,.25);margin:0 0 0 4px;color:#ffb98a;background:none}
+
+/* lists, rows and cards */
+.list .v,.list .r,.song{border-radius:12px}
+.list .v.sel{background:rgba(94,150,255,.13);box-shadow:inset 0 0 0 1px rgba(120,168,255,.55),0 0 24px rgba(94,150,255,.16)}
+.list .v.live{background:rgba(56,214,139,.12);box-shadow:inset 0 0 0 1px rgba(76,230,155,.6),0 0 26px rgba(56,214,139,.2)}
+.list .v:hover,.list .r:hover,.list .r.on,.song:hover{background:rgba(255,240,228,.05)}
+.song.sel{background:rgba(94,150,255,.13);box-shadow:inset 0 0 0 1px rgba(120,168,255,.55),0 0 24px rgba(94,150,255,.16)}
+.song.live{background:rgba(56,214,139,.12);box-shadow:inset 0 0 0 1px rgba(76,230,155,.6),0 0 26px rgba(56,214,139,.2)}
+.badge.sel{background:#8db4ff;color:#071a40}.badge.live{background:#46e39a;color:#032414}
+.badge{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;letter-spacing:.1em;font-size:9.5px;border-radius:999px;padding:2px 8px}
+.sl,.mt,.qi{border-radius:12px;background:rgba(255,240,228,.04);border-color:rgba(255,236,220,.08)}
+.sl.sel,.mt.sel,.qi.sel{background:rgba(94,150,255,.13);border-color:rgba(120,168,255,.6);box-shadow:0 0 22px rgba(94,150,255,.16)}
+.sl.live,.mt.live,.qi.live{background:rgba(56,214,139,.12);border-color:rgba(76,230,155,.65);box-shadow:0 0 22px rgba(56,214,139,.2)}
+.qi{border-radius:14px;padding:8px 8px 8px 12px}.qi:hover{border-color:rgba(255,157,92,.4)}
+.qi .t b{font-weight:600}
+.mt{align-items:stretch;gap:4px}.mt .th{border-radius:8px}
+.mt .nm{display:block;font-weight:600;font-size:12px;color:#f4efe9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .meta{display:block;font-size:11px;color:#978f87}
+.sl img{border-radius:7px}
+
+/* the two screens: Live is the strongest thing on the page */
+.mons .stage{border-radius:12px}
+.mons label{color:#c2b9b0;font-weight:600}
+.pv .stage{outline:0;box-shadow:0 0 0 2px rgba(120,168,255,.95),0 0 30px rgba(94,150,255,.35)}
+.pg .stage{outline:0;box-shadow:0 0 0 2px rgba(76,230,155,.95),0 0 34px rgba(56,214,139,.38)}
+
+/* windows and menus */
+.mback{background:rgba(5,4,4,.7)}
+.modal{background:linear-gradient(180deg,#201c1a,#151211);border:1px solid rgba(255,236,220,.12);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+.modal h2{font:700 17px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.01em}
+.modal input[type=text],.modal input[type=number],.modal textarea,.modal select{background:rgba(0,0,0,.4);border-radius:12px}
+.modal .li{border-radius:12px;background:rgba(255,240,228,.03)}
+.menu{background:linear-gradient(180deg,rgba(255,240,228,.14),rgba(255,240,228,.05)),#1b1816;backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,236,220,.14);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,240,228,.3),0 18px 50px rgba(0,0,0,.6)}
+.menu button{border-radius:10px;background:transparent;border:0;font-weight:500;min-height:36px}
+.menu button:hover:not(:disabled){background:rgba(255,157,92,.18);border:0}
+.menu button.on{background:rgba(255,157,92,.22);box-shadow:none;color:#ffe2c6}
+.toast{background:#211d1b;border:1px solid rgba(255,236,220,.14);border-radius:14px}
+.banner{background:linear-gradient(90deg,#3a2414,#4a2a16)}.banner b.tag{background:linear-gradient(135deg,var(--o1),var(--o2));color:#2a1306}
+.banner.restore{background:linear-gradient(90deg,#1d3a5c,#1d5c4a)}
+
+/* Low performance mode and reduced transparency: plain fills, no blur */
+body.low .nav,body.low .seg,body.low .menu{backdrop-filter:none;background:#221e1c}
+body.low::before{display:none}
+@media (prefers-reduced-transparency:reduce){.nav,.seg,.menu{backdrop-filter:none;background:#221e1c}}
+input[type=range],input[type=checkbox]{accent-color:#ff9d5c}
+/* while video controls are shown, the slide-stepping buttons are not needed, so the controls get the room */
+.pn.playing .tool{display:none}
+.player select{min-height:34px;padding:4px 8px}
+.player button{min-height:38px;padding:6px 14px}
+
+/* media: search, folders, quick background button */
+.row-btns .msearch{flex:1;min-width:140px;min-height:40px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--hair);padding:8px 12px;color:var(--text)}
+.fold{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 4px}
+.fold .f{min-height:30px;padding:4px 12px;border-radius:999px;font:600 12px Inter,sans-serif;color:#b3aaa1;white-space:nowrap}
+.fold .f small{color:#978f87;margin-left:6px;font-weight:600}
+.fold .f.on{background:rgba(255,157,92,.2);color:var(--o1);border-color:rgba(255,157,92,.45)}
+.fold .f.add{border-style:dashed;background:none;color:#ffb98a}
+.fold .f.drop{border-color:var(--o2);box-shadow:0 0 14px rgba(255,157,92,.4)}
+.mt{position:relative}
+.mt .th{position:relative}
+.mt .qb{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(10,9,8,.72);border:1px solid rgba(255,236,220,.25);color:var(--o1);font-size:13px;opacity:0;transition:opacity .15s;cursor:pointer}
+.mt:hover .qb,.mt:focus-within .qb,.mt.sel .qb{opacity:1}
+.mt .qb:hover{background:rgba(255,157,92,.35)}
+.mt .tg{position:absolute;left:5px;bottom:5px;padding:1px 7px;border-radius:6px;background:rgba(10,9,8,.78);color:var(--o1);font:600 10px Inter,sans-serif}
+.player summary{list-style:revert}
+.player input[type=text],.player input[type=number],.player input[type=search]{background:rgba(0,0,0,.4);border:1px solid var(--hair);color:var(--text);border-radius:10px;padding:6px 8px;min-height:34px}
+.player input[type=text]::placeholder{color:#7e766f}
+.player label{font-size:12px}
